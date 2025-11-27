@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Codex Dictionary ⚡</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg: #0a0a1a;
+    --primary: #00ffea;
+    --secondary: #ff00ff;
+    --glass: rgba(20, 20, 50, 0.4);
+    --text: #e0e0ff;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Orbitron', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 50%, #1a1a3a, #0a0a1a);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated Background Particles */
+  .particles {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 0 20px var(--primary);
+    animation: float 15s infinite linear;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+  }
+
+  /* Main Container */
+  .container {
+    position: relative;
+    z-index: 10;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 40px;
+    backdrop-filter: blur(20px);
+    background: var(--glass);
+    border: 1px solid rgba(0, 255, 234, 0.3);
+    border-radius: 20px;
+    box-shadow: 
+      0 0 50px rgba(0, 255, 234, 0.4),
+      inset 0 0 30px rgba(255, 0, 255, 0.1);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 4rem;
+    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(0, 255, 234, 0.6);
+    margin-bottom: 40px;
+    animation: glow 3s infinite alternate;
+  }
+  @keyframes glow { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(60deg); } }
+
+  .search-box {
+    position: relative;
+    margin-bottom: 40px;
+  }
+  #wordInput {
+    width: 100%;
+    padding: 20px 60px 20px 25px;
+    font-size: 1.4rem;
+    background: rgba(10, 10, 40, 0.6);
+    border: 2px solid transparent;
+    border-radius: 50px;
+    color: white;
+    outline: none;
+    transition: all 0.4s;
+    box-shadow: 0 0 20px rgba(0, 255, 234, 0.2);
+  }
+  #wordInput:focus {
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 30px rgba(0, 255, 234, 0.6);
+    background: rgba(20, 20, 60, 0.8);
+  }
+  .search-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    border: none;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+  }
+  .search-btn:hover {
+    transform: translateY(-50%) scale(1.2);
+    box-shadow: 0 0 40px rgba(255, 0, 255, 0.8);
+  }
+
+  .result {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+    padding: 30px;
+    background: rgba(15, 15, 45, 0.5);
+    border-radius: 15px;
+    border-left: 5px solid var(--primary);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .result.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .word {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    color: var(--primary);
+    text-shadow: 0 0 15px var(--primary);
+  }
+  .phonetic {
+    font-size: 1.3rem;
+    color: #aaa;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .part-of-speech {
+    display: inline-block;
+    background: linear-gradient(45deg, #ff00aa, #00ffff);
+    padding: 5px 15px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    margin: 10px 8px 10px 0;
+    box-shadow: 0 0 15px rgba(255, 0, 170, 0.5);
+  }
+  .definition {
+    font-size: 1.3rem;
+    line-height: 1.8;
+    margin: 20px 0;
+    color: #ddd;
+  }
+  .example {
+    color: #00ffea;
+    font-style: italic;
+    margin-top: 10px;
+    padding-left: 20px;
+    border-left: 3px solid var(--secondary);
+  }
+
+  .loading {
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--primary);
+    display: none;
+  }
+  .loading::after {
+    content: '';
+    display: inline-block;
+    width: 30px; height: 30px;
+    border: 4px solid rgba(0,255,234,0.3);
+    border-radius: 50%;
+    border-top-color: var(--primary);
+    animation: spin 1s ease-in-out infinite;
+    margin-left: 15px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error {
+    color: #ff3366;
+    text-align: center;
+    font-size: 1.4rem;
+    text-shadow: 0 0 10px #ff3366;
+  }
+
+  /* Google Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap');
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <h1>Codex DICTIONARY</h1>
+  
+  <div class="search-box">
+    <input type="text" id="wordInput" placeholder="Enter a word to explore the universe of meaning..." autocomplete="off">
+    <button class="search-btn" onclick="searchWord()">⚡</button>
+  </div>
+
+  <div class="loading" id="loading">Scanning quantum lexicon...</div>
+  <div class="error" id="error"></div>
+
+  <div class="result" id="result">
+    <div class="word" id="word"></div>
+    <div class="phonetic" id="phonetic"></div>
+    <div id="meanings"></div>
+  </div>
+</div>
+<footer>
+  <p>A personal project by Shoykot Mahmud</p>
+  <p><a href="mailto:shoykot13@proton.me">shoykot13@proton.me</a></p>
+</footer>
+<script>
+  // Create floating particles
+  const particlesContainer = document.getElementById('particles');
+  for(let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDelay = Math.random() * 15 + 's';
+    p.style.animationDuration = 10 + Math.random() * 20 + 's';
+    particlesContainer.appendChild(p);
+  }
+
+  // Allow Enter key to search
+  document.getElementById('wordInput').addEventListener('keypress', e => {
+    if(e.key === 'Enter') searchWord();
+  });
+
+  async function searchWord() {
+    const input = document.getElementById('wordInput');
+    const word = input.value.trim().toLowerCase();
+    if(!word) return;
+
+    const resultDiv = document.getElementById('result');
+    const loading = document.getElementById('loading');
+    const errorDiv = document.getElementById('error');
+    
+    resultDiv.classList.remove('show');
+    loading.style.display = 'block';
+    errorDiv.textContent = '';
+
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+      loading.style.display = 'none';
+
+      if(!res.ok) throw new Error('Word not found in the quantum database');
+
+      const data = await res.json();
+      displayResult(data[0]);
+    } catch(err) {
+      loading.style.display = 'none';
+      errorDiv.textContent = err.message || 'Neural link interrupted...';
+    }
+  }
+
+  function displayResult(data) {
+    const resultDiv = document.getElementById('result');
+    document.getElementById('word').textContent = data.word;
+    document.getElementById('phonetic').textContent = data.phonetic || data.phonetics.find(p => p.text)?.text || '';
+
+    const meaningsDiv = document.getElementById('meanings');
+    meaningsDiv.innerHTML = '';
+
+    data.meanings.forEach(m => {
+      const pos = document.createElement('div');
+      pos.className = 'part-of-speech';
+      pos.textContent = m.partOfSpeech;
+      meaningsDiv.appendChild(pos);
+
+      m.definitions.slice(0, 3).forEach(def => {
+        const defDiv = document.createElement('div');
+        defDiv.className = 'definition';
+        defDiv.innerHTML = `• ${def.definition}`;
+        
+        if(def.example) {
+          const ex = document.createElement('div');
+          ex.className = 'example';
+          ex.textContent = `"${def.example}"`;
+          defDiv.appendChild(ex);
+        }
+        meaningsDiv.appendChild(defDiv);
+      });
+    });
+
+    resultDiv.classList.add('show');
+  }
+
+  // Easter egg: Type "cyberpunk" for a surprise
+  document.getElementById('wordInput').addEventListener('input', function(e) {
+    if(e.target.value.toLowerCase() === 'cyberpunk') {
+      document.body.style.background = 'linear-gradient(135deg, #ff00ff, #00ffff, #0066ff)';
+      document.querySelector('h1').textContent = '欢迎 WELCOME 2077';
+    } else if(e.target.value === '') {
+      document.body.style.background = 'radial-gradient(circle at 50% 50%, #1a1a3a, #0a0a1a)';
+      document.querySelector('h1').textContent = 'NEXUS DICTIONARY';
+    }
+  });
+</script>
+</body>
+</html>
